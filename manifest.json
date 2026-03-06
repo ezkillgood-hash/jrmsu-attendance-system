@@ -1,0 +1,22 @@
+{
+  "name": "JRMSU-SC Attendance Monitoring System",
+  "short_name": "JRMSU Attendance",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f0f2f5",
+  "theme_color": "#0f2c8c",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "ssg.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "ssg.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
