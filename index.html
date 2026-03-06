@@ -1,0 +1,1874 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JRMSU-SC Attendance Monitoring System</title>
+  <link rel="icon" type="image/png" href="ssg.png" />
+  <script src="https://unpkg.com/html5-qrcode"></script>
+
+  <style>
+    :root{
+      --primary:#1877f2;
+      --primary-dark:#1666d8;
+      --secondary:#0f2c8c;
+      --accent:#ffd700;
+      --success:#16a34a;
+      --danger:#dc2626;
+      --warning:#f59e0b;
+      --dark:#0f172a;
+      --bg:#f0f2f5;
+      --card:#ffffff;
+      --text:#0f172a;
+      --muted:#64748b;
+      --border:#dbe3ef;
+      --shadow:0 10px 30px rgba(0,0,0,.10);
+      --radius:16px;
+    }
+
+    *{
+      box-sizing:border-box;
+      margin:0;
+      padding:0;
+      font-family:Arial, Helvetica, sans-serif;
+    }
+
+    body{
+      background:var(--bg);
+      color:var(--text);
+    }
+
+    .hidden{
+      display:none !important;
+    }
+
+    /* LOADING */
+    .loading-overlay{
+      position:fixed;
+      inset:0;
+      background:rgba(255,255,255,.94);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      flex-direction:column;
+      z-index:10000;
+    }
+
+    .loading-overlay.hidden{
+      display:none !important;
+    }
+
+    .loading-box{
+      text-align:center;
+      background:#fff;
+      padding:24px 26px;
+      border-radius:22px;
+      box-shadow:0 18px 45px rgba(0,0,0,.12);
+      border:1px solid #dbe3ef;
+      max-width:320px;
+      width:calc(100% - 30px);
+    }
+
+    .loading-box img{
+      width:120px;
+      height:120px;
+      object-fit:contain;
+      margin-bottom:12px;
+    }
+
+    .loading-box h3{
+      color:var(--secondary);
+      font-size:22px;
+      margin-bottom:8px;
+    }
+
+    .loading-box p{
+      color:var(--muted);
+      font-size:14px;
+      line-height:1.5;
+    }
+
+    /* FACEBOOK STYLE LOGIN */
+    .login-screen{
+      position:fixed;
+      inset:0;
+      background:#f0f2f5;
+      display:grid;
+      grid-template-columns:1.08fr .92fr;
+      z-index:9999;
+    }
+
+    .login-left{
+      background:#f0f2f5;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:28px;
+      border-right:1px solid #dbe3ef;
+      overflow:auto;
+    }
+
+    .login-left-inner{
+      width:100%;
+      max-width:700px;
+    }
+
+    .login-brand-top{
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:14px;
+      margin-bottom:18px;
+      flex-wrap:wrap;
+    }
+
+    .login-brand-top img{
+      width:70px;
+      height:70px;
+      object-fit:contain;
+      background:#fff;
+      border-radius:50%;
+      padding:4px;
+      box-shadow:0 6px 18px rgba(0,0,0,.10);
+    }
+
+    .vmg-card{
+      background:#ffffff;
+      border:1px solid #dbe3ef;
+      border-radius:20px;
+      padding:18px;
+      box-shadow:0 10px 24px rgba(0,0,0,.06);
+      max-width:700px;
+      margin:auto;
+    }
+
+    .vmg-card h2{
+      font-size:24px;
+      color:#0f2c8c;
+      margin-bottom:12px;
+      line-height:1.25;
+      text-align:center;
+      font-weight:800;
+    }
+
+    .vmg-scroll{
+      max-height:72vh;
+      overflow:auto;
+      padding-right:6px;
+    }
+
+    .vmg-scroll::-webkit-scrollbar{
+      width:8px;
+    }
+
+    .vmg-scroll::-webkit-scrollbar-thumb{
+      background:#c7d7f4;
+      border-radius:20px;
+    }
+
+    .vmg-section{
+      margin-bottom:12px;
+      padding:10px 12px;
+      border-radius:14px;
+      background:#f8fbff;
+      border:1px solid #e3ecfb;
+    }
+
+    .vmg-section h3{
+      color:#0f2c8c;
+      font-size:15px;
+      margin-bottom:6px;
+      font-weight:800;
+    }
+
+    .vmg-section p{
+      font-size:12.6px;
+      line-height:1.55;
+      color:#334155;
+      text-align:justify;
+      margin-bottom:6px;
+    }
+
+    .vmg-section p:last-child{
+      margin-bottom:0;
+    }
+
+    .vmg-list{
+      margin:6px 0 0 16px;
+      color:#334155;
+    }
+
+    .vmg-list li{
+      font-size:12.4px;
+      line-height:1.5;
+      margin-bottom:4px;
+    }
+
+    .vmg-list.compact li{
+      margin-bottom:2px;
+    }
+
+    .vmg-motto{
+      background:#eff6ff;
+      border:1px solid #bfd7ff;
+      color:#0f2c8c;
+      border-radius:14px;
+      padding:12px 14px;
+      font-size:13px;
+      font-weight:700;
+      text-align:center;
+    }
+
+    .login-right{
+      background:#ffffff;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:40px 24px;
+    }
+
+    .login-card{
+      width:100%;
+      max-width:460px;
+      text-align:center;
+    }
+
+    .login-profile{
+      width:140px;
+      height:140px;
+      margin:0 auto 20px;
+      border-radius:50%;
+      background:linear-gradient(135deg,#eff6ff,#dbeafe);
+      border:6px solid #fff;
+      box-shadow:0 8px 30px rgba(24,119,242,.18);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      overflow:hidden;
+    }
+
+    .login-profile img{
+      width:100%;
+      height:100%;
+      object-fit:contain;
+      background:#fff;
+      padding:10px;
+    }
+
+    .login-title{
+      font-size:36px;
+      font-weight:800;
+      color:#0f172a;
+      margin-bottom:8px;
+    }
+
+    .login-subtitle{
+      color:#6b7280;
+      font-size:16px;
+      margin-bottom:22px;
+    }
+
+    .login-form{
+      background:#fff;
+      border:1px solid #e5e7eb;
+      box-shadow:0 12px 30px rgba(0,0,0,.06);
+      border-radius:18px;
+      padding:22px;
+    }
+
+    .login-form input{
+      width:100%;
+      padding:15px 16px;
+      border:1px solid #d1d5db;
+      border-radius:14px;
+      font-size:15px;
+      outline:none;
+      transition:.2s ease;
+      background:#fff;
+      margin-bottom:12px;
+    }
+
+    .login-form input:focus{
+      border-color:#1877f2;
+      box-shadow:0 0 0 4px rgba(24,119,242,.12);
+    }
+
+    .password-wrap{
+      position:relative;
+    }
+
+    .password-toggle{
+      position:absolute;
+      right:14px;
+      top:50%;
+      transform:translateY(-50%);
+      border:none;
+      background:transparent;
+      cursor:pointer;
+      font-size:18px;
+      padding:0;
+      width:auto;
+      min-width:auto;
+      max-width:none;
+      color:#64748b;
+    }
+
+    .login-btn{
+      width:100%;
+      border:none;
+      background:#1877f2;
+      color:#fff;
+      font-weight:800;
+      font-size:17px;
+      padding:14px 16px;
+      border-radius:14px;
+      cursor:pointer;
+      transition:.2s ease;
+      margin-top:2px;
+      min-width:unset;
+      max-width:none;
+    }
+
+    .login-btn:hover{
+      background:#166fe5;
+    }
+
+    .login-extra{
+      margin-top:16px;
+      color:#6b7280;
+      font-size:14px;
+      line-height:1.6;
+    }
+
+    .login-demo{
+      display:inline-block;
+      margin-top:8px;
+      background:#eff6ff;
+      color:#0f2c8c;
+      border:1px solid #bfdbfe;
+      border-radius:12px;
+      padding:10px 12px;
+      font-weight:700;
+    }
+
+    /* EVENT MODAL */
+    .modal-overlay{
+      position:fixed;
+      inset:0;
+      background:rgba(15,23,42,.62);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:15px;
+      z-index:9998;
+    }
+
+    .modal{
+      width:100%;
+      max-width:430px;
+      background:#fff;
+      border-radius:20px;
+      padding:24px;
+      box-shadow:0 20px 60px rgba(0,0,0,.25);
+      animation:popIn .18s ease;
+    }
+
+    @keyframes popIn{
+      from{ transform:scale(.96); opacity:0; }
+      to{ transform:scale(1); opacity:1; }
+    }
+
+    .modal h3{
+      color:var(--secondary);
+      margin-bottom:14px;
+      font-size:24px;
+      text-align:center;
+    }
+
+    .modal p{
+      color:var(--muted);
+      margin-bottom:14px;
+      text-align:center;
+      font-size:14px;
+    }
+
+    .modal .form-grid{
+      display:grid;
+      gap:12px;
+      margin-bottom:14px;
+    }
+
+    .modal input{
+      width:100%;
+      padding:12px 14px;
+      border:1px solid var(--border);
+      border-radius:12px;
+      font-size:15px;
+      outline:none;
+      background:#fff;
+    }
+
+    .modal input:focus{
+      border-color:var(--primary);
+      box-shadow:0 0 0 3px rgba(24,119,242,.10);
+    }
+
+    .modal .modal-actions{
+      display:grid;
+      gap:10px;
+      justify-items:center;
+    }
+
+    /* MAIN */
+    header{
+      background:linear-gradient(135deg, var(--secondary), #1d4ed8);
+      color:#fff;
+      text-align:center;
+      padding:18px 15px;
+      border-bottom:6px solid var(--accent);
+      box-shadow:var(--shadow);
+    }
+
+    .logo-container{
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      gap:16px;
+      margin-bottom:8px;
+      flex-wrap:wrap;
+    }
+
+    .logo{
+      width:70px;
+      height:70px;
+      object-fit:contain;
+      background:#fff;
+      border-radius:50%;
+      padding:4px;
+      box-shadow:0 4px 12px rgba(0,0,0,.18);
+    }
+
+    header h1{
+      font-size:clamp(22px, 4vw, 34px);
+      margin-bottom:5px;
+      letter-spacing:.5px;
+    }
+
+    header p{
+      font-size:14px;
+      opacity:.95;
+      margin-bottom:6px;
+    }
+
+    #clock{
+      font-size:14px;
+      font-weight:bold;
+      opacity:.95;
+    }
+
+    .container{
+      max-width:1300px;
+      margin:auto;
+      padding:20px 15px 30px;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns:340px 1fr;
+      gap:20px;
+    }
+
+    .card{
+      background:var(--card);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:20px;
+      border:1px solid var(--border);
+    }
+
+    .card h2{
+      color:var(--secondary);
+      margin-bottom:15px;
+      font-size:22px;
+    }
+
+    .scanner-wrap{
+      text-align:center;
+    }
+
+    #reader{
+      width:260px;
+      max-width:100%;
+      margin:0 auto 12px;
+      overflow:hidden;
+      border-radius:14px;
+      border:2px solid #d6e3ff;
+      background:#f8fbff;
+    }
+
+    .btn-group{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      margin-top:10px;
+      justify-content:center;
+    }
+
+    button{
+      border:none;
+      border-radius:10px;
+      padding:9px 14px;
+      font-size:13px;
+      font-weight:700;
+      cursor:pointer;
+      transition:.2s ease;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:7px;
+      width:auto;
+      min-width:140px;
+      max-width:220px;
+      white-space:nowrap;
+    }
+
+    button:hover{
+      transform:translateY(-1px);
+    }
+
+    .btn-primary{ background:var(--secondary); color:#fff; }
+    .btn-danger{ background:var(--danger); color:#fff; }
+    .btn-success{ background:var(--success); color:#fff; }
+    .btn-warning{ background:var(--warning); color:#fff; }
+    .btn-light{ background:#e9f0ff; color:var(--secondary); }
+    .btn-dark{ background:var(--dark); color:#fff; }
+
+    .status{
+      margin-top:12px;
+      padding:12px;
+      border-radius:12px;
+      font-weight:700;
+      text-align:center;
+      display:none;
+      font-size:14px;
+    }
+
+    .status.success{
+      display:block;
+      background:#ecfdf3;
+      color:#166534;
+      border:1px solid #bbf7d0;
+    }
+
+    .status.error{
+      display:block;
+      background:#fef2f2;
+      color:#991b1b;
+      border:1px solid #fecaca;
+    }
+
+    .status.warning{
+      display:block;
+      background:#fffbeb;
+      color:#92400e;
+      border:1px solid #fde68a;
+    }
+
+    .info-box{
+      margin-top:14px;
+      background:#f8fbff;
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:14px;
+      font-size:14px;
+      line-height:1.8;
+    }
+
+    .info-box b{
+      color:var(--secondary);
+    }
+
+    .top-tools{
+      display:grid;
+      grid-template-columns:minmax(220px,1.5fr) auto auto auto;
+      gap:8px;
+      margin-bottom:15px;
+      align-items:center;
+    }
+
+    .top-tools input, .top-tools select,
+    .filters input, .filters select{
+      width:100%;
+      padding:10px 12px;
+      border:1px solid var(--border);
+      border-radius:10px;
+      font-size:14px;
+      outline:none;
+      background:#fff;
+    }
+
+    .top-tools input:focus, .top-tools select:focus,
+    .filters input:focus, .filters select:focus{
+      border-color:var(--primary);
+      box-shadow:0 0 0 3px rgba(24,119,242,.10);
+    }
+
+    .filters{
+      display:grid;
+      grid-template-columns:minmax(180px,1fr) minmax(160px,1fr) auto auto;
+      gap:8px;
+      margin-bottom:15px;
+      align-items:center;
+    }
+
+    .table-wrap{
+      overflow:auto;
+      border:1px solid var(--border);
+      border-radius:14px;
+    }
+
+    table{
+      width:100%;
+      min-width:950px;
+      border-collapse:collapse;
+      background:#fff;
+    }
+
+    th, td{
+      padding:11px 10px;
+      border-bottom:1px solid #edf2f7;
+      text-align:left;
+      font-size:14px;
+    }
+
+    th{
+      background:#eff6ff;
+      color:var(--secondary);
+      position:sticky;
+      top:0;
+      z-index:1;
+    }
+
+    tr:hover td{
+      background:#fafcff;
+    }
+
+    .badge{
+      display:inline-block;
+      padding:6px 10px;
+      border-radius:999px;
+      font-size:12px;
+      font-weight:700;
+      background:#dcfce7;
+      color:#166534;
+    }
+
+    .mini-grid{
+      display:grid;
+      grid-template-columns:repeat(4, 1fr);
+      gap:12px;
+      margin-bottom:15px;
+    }
+
+    .mini-card{
+      background:#f8fbff;
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:14px;
+    }
+
+    .mini-card h3{
+      font-size:13px;
+      color:var(--muted);
+      margin-bottom:6px;
+    }
+
+    .mini-card p{
+      font-size:20px;
+      font-weight:800;
+      color:var(--secondary);
+      word-break:break-word;
+    }
+
+    .footer-note{
+      margin-top:12px;
+      font-size:13px;
+      color:var(--muted);
+      text-align:right;
+    }
+
+    .event-banner{
+      background:#eff6ff;
+      border:1px solid #bfd7ff;
+      color:var(--secondary);
+      border-radius:14px;
+      padding:14px;
+      margin-bottom:15px;
+      display:grid;
+      grid-template-columns:1fr auto;
+      gap:10px;
+      align-items:center;
+    }
+
+    .event-banner strong{
+      display:block;
+      font-size:18px;
+      margin-bottom:4px;
+    }
+
+    .printHeader,
+    .printFooter{
+      display:none;
+    }
+
+    .printHeader{
+      color:#000;
+      margin-bottom:14px;
+      padding-bottom:8px;
+      border-bottom:2px solid #000;
+    }
+
+    .print-head-row{
+      display:grid;
+      grid-template-columns:70px 1fr 100px 55px;
+      align-items:center;
+      gap:10px;
+      margin-bottom:8px;
+    }
+
+    .ph-logo{
+      object-fit:contain;
+      display:block;
+    }
+
+    .left-logo{
+      width:62px;
+      height:62px;
+    }
+
+    .iso-logo{
+      width:100px;
+      height:52px;
+      justify-self:end;
+    }
+
+    .right-logo{
+      width:48px;
+      height:48px;
+      justify-self:end;
+    }
+
+    .print-head-center{
+      text-align:center;
+      line-height:1.15;
+    }
+
+    .rp-text{
+      font-size:11px;
+      color:#444;
+    }
+
+    .uni-text{
+      font-size:18px;
+      font-weight:800;
+      color:#1d4ed8;
+      letter-spacing:.3px;
+      text-transform:uppercase;
+    }
+
+    .campus-text{
+      font-size:11px;
+      color:#b91c1c;
+      font-style:italic;
+    }
+
+    .address-text{
+      font-size:10px;
+      color:#444;
+    }
+
+    .print-report-title{
+      text-align:center;
+      font-size:18px;
+      font-weight:800;
+      margin-top:6px;
+      margin-bottom:2px;
+      color:#000;
+    }
+
+    .print-report-sub{
+      text-align:center;
+      font-size:13px;
+      margin-bottom:6px;
+      color:#000;
+    }
+
+    .print-report-meta{
+      display:flex;
+      justify-content:center;
+      gap:30px;
+      flex-wrap:wrap;
+      font-size:12px;
+      color:#000;
+    }
+
+    .printFooter{
+      margin-top:40px;
+      font-size:14px;
+      color:#000;
+    }
+
+    .printFooter .signatures{
+      margin-top:60px;
+      display:flex;
+      justify-content:space-between;
+      gap:30px;
+    }
+
+    .printFooter .sign-box{
+      width:45%;
+      text-align:center;
+      color:#000;
+    }
+
+    .printFooter .line{
+      margin-top:10px;
+      border-top:1px solid #000;
+      width:100%;
+      height:1px;
+    }
+
+    @media (max-width: 1100px){
+      .login-screen{
+        grid-template-columns:1fr;
+      }
+
+      .login-left{
+        border-right:none;
+        border-bottom:1px solid #dbe3ef;
+        padding:20px;
+      }
+
+      .vmg-scroll{
+        max-height:430px;
+      }
+    }
+
+    @media (max-width: 980px){
+      .grid{
+        grid-template-columns:1fr;
+      }
+
+      .top-tools{
+        grid-template-columns:1fr 1fr;
+      }
+
+      .filters{
+        grid-template-columns:1fr 1fr;
+      }
+    }
+
+    @media (max-width: 640px){
+      .top-tools,
+      .filters{
+        grid-template-columns:1fr;
+      }
+
+      .mini-grid{
+        grid-template-columns:1fr;
+      }
+
+      button{
+        width:100%;
+        max-width:none;
+      }
+
+      .logo{
+        width:60px;
+        height:60px;
+      }
+
+      .event-banner{
+        grid-template-columns:1fr;
+      }
+
+      .login-left{
+        padding:16px;
+      }
+
+      .login-right{
+        padding:24px 18px;
+      }
+
+      .login-profile{
+        width:110px;
+        height:110px;
+      }
+
+      .login-title{
+        font-size:28px;
+      }
+
+      .vmg-card{
+        padding:14px;
+      }
+
+      .vmg-card h2{
+        font-size:20px;
+      }
+
+      .vmg-section h3{
+        font-size:14px;
+      }
+
+      .vmg-section p,
+      .vmg-list li{
+        font-size:12px;
+      }
+    }
+
+    @page{
+      size: legal portrait;
+      margin: 0.5in;
+    }
+
+    @media print{
+      body{
+        background:#fff;
+      }
+
+      .scanner-panel,
+      .top-tools,
+      .footer-note,
+      .mini-grid,
+      .filters,
+      .event-banner,
+      header,
+      .login-screen,
+      .modal-overlay,
+      .loading-overlay{
+        display:none !important;
+      }
+
+      .container{
+        max-width:100%;
+        margin:0;
+        padding:0;
+      }
+
+      .grid{
+        display:block;
+      }
+
+      .card{
+        box-shadow:none;
+        border:none;
+        padding:0;
+        background:#fff;
+      }
+
+      .card h2{
+        display:none;
+      }
+
+      .printHeader,
+      .printFooter{
+        display:block !important;
+      }
+
+      .table-wrap{
+        border:none;
+        overflow:visible;
+      }
+
+      table{
+        min-width:100%;
+        width:100%;
+      }
+
+      th, td{
+        border:1px solid #000;
+        color:#000;
+        font-size:12px;
+        padding:8px;
+      }
+
+      th{
+        background:#eee !important;
+        color:#000 !important;
+        position:static;
+      }
+
+      .print-report-meta span{
+        color:#000 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="loadingOverlay" class="loading-overlay hidden">
+    <div class="loading-box">
+      <img src="34.gif" alt="Loading">
+      <h3>Please wait...</h3>
+      <p id="loadingText">Loading system...</p>
+    </div>
+  </div>
+
+  <div id="loginScreen" class="login-screen">
+    <div class="login-left">
+      <div class="login-left-inner">
+        <div class="login-brand-top">
+          <img src="345.png" alt="345 Logo">
+          <img src="ssg.png" alt="SSG Logo">
+        </div>
+
+        <div class="vmg-card">
+          <h2>Jose Rizal Memorial State University</h2>
+
+          <div class="vmg-scroll">
+            <div class="vmg-section">
+              <h3>Philosophy</h3>
+              <p>
+                Jose Rizal Memorial State University believes in the transformative power of education,
+                cultural diversity, and technology to create positive societal change.
+              </p>
+            </div>
+
+            <div class="vmg-section">
+              <h3>Vision</h3>
+              <p>
+                A Smart UniverCity, locally and globally, that inspires excellence, fosters innovation,
+                and promotes sustainable development for the betterment of society.
+              </p>
+            </div>
+
+            <div class="vmg-section">
+              <h3>Mission</h3>
+              <p>
+                Jose Rizal Memorial State University pledges to deliver effective and efficient services
+                along instruction, research, extension and production.
+              </p>
+              <p>
+                It commits to provide a Smart UniverCity to foster adaptable learning with technology and
+                innovation for student success, forge partnerships to tackle challenges and drive sustainable
+                progress and ensure academic excellence, ethics, and accountability in all operations.
+              </p>
+            </div>
+
+            <div class="vmg-section">
+              <h3>Goals</h3>
+              <p>
+                Jose Rizal Memorial State University aimed at transforming the university into a dynamic and
+                forward-thinking institution that prioritizes innovation, collaboration, sustainability, and
+                inclusivity, in a S.M.A.R.T approach:
+              </p>
+              <ul class="vmg-list">
+                <li><b>S</b> – Strategic Modernization and Responsive Technologies along mandated functions</li>
+                <li><b>M</b> – Maximized Stakeholders Global Collaboration and Connectivity</li>
+                <li><b>A</b> – Accountable Participatory Governance and Sound Fiscal Management</li>
+                <li><b>R</b> – Resilient to internal and external risks and hazards</li>
+                <li><b>T</b> – Transformative Livability and Inclusive Environment</li>
+              </ul>
+            </div>
+
+            <div class="vmg-section">
+              <h3>Quality Policy Statement</h3>
+              <p>
+                Jose Rizal Memorial State University, a believer of holistic human development, provides an
+                inclusive learning environment, leveraging innovative technologies for student empowerment
+                and customer satisfaction. It shall cultivate partnership and collaboration to address
+                challenges and promote sustainable development. It shall uphold academic excellence and the
+                highest ethical standards, fostering diversity, equity, and inclusivity. It shall actively
+                engage in community development and lifelong learning for continuous improvement and innovation
+                thru an efficient and effective quality management system which conforms with national and
+                international statutory and regulatory requirements.
+              </p>
+            </div>
+
+            <div class="vmg-section">
+              <h3>Core Values</h3>
+              <ul class="vmg-list compact">
+                <li><b>R</b> – esilience</li>
+                <li><b>I</b> – ntegrity</li>
+                <li><b>Z</b> – eal for Excellence</li>
+                <li><b>A</b> – ltruism</li>
+                <li><b>L</b> – eadership</li>
+              </ul>
+            </div>
+
+            <div class="vmg-motto">
+              <b>Motto:</b> Sapientia et Virtus per Rizal
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="login-right">
+      <div class="login-card">
+        <div class="login-profile">
+          <img src="ssg.png" alt="Profile Logo">
+        </div>
+
+        <div class="login-title">SSG Attendance</div>
+        <div class="login-subtitle">Jose Rizal Memorial State University Siocon Campus</div>
+
+        <div class="login-form">
+          <input type="text" id="loginUsername" placeholder="Username" onkeydown="handleLoginEnter(event)" />
+
+          <div class="password-wrap">
+            <input type="password" id="loginPassword" placeholder="Password" onkeydown="handleLoginEnter(event)" />
+            <button type="button" class="password-toggle" onclick="togglePassword()">👁</button>
+          </div>
+
+          <button class="login-btn" onclick="loginSystem()">Continue</button>
+
+          <div class="login-extra">
+            Use your administrator account to open the system.<br>
+            <span class="login-demo">POWERED BY: THE BRAIN LESS</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="eventModal" class="modal-overlay hidden">
+    <div class="modal">
+      <h3>📅 Set Event</h3>
+      <p>Choose or enter the event before attendance starts.</p>
+      <div class="form-grid">
+        <input type="text" id="eventNameInput" placeholder="Event Name" />
+        <input type="date" id="eventDateInput" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn-primary" onclick="saveCurrentEvent()">✅ Proceed to Attendance</button>
+      </div>
+    </div>
+  </div>
+
+  <header>
+    <div class="logo-container">
+      <img src="345.png" class="logo" alt="345 Logo">
+      <img src="ssg.png" class="logo" alt="SSG Logo">
+    </div>
+    <h1>Jose Rizal Memorial State University</h1>
+    <p>Manaol Siocon Zamboanga del Norte</p>
+    <div id="clock"></div>
+  </header>
+
+  <div class="container">
+    <div class="grid">
+
+      <div class="card scanner-panel">
+        <h2>QR Scanner</h2>
+
+        <div class="scanner-wrap">
+          <div id="reader"></div>
+        </div>
+
+        <div class="btn-group">
+          <button class="btn-primary" onclick="startScanner()">📷 Start Scanner</button>
+          <button class="btn-danger" onclick="stopScanner()">⛔ Stop Scanner</button>
+          <button class="btn-light" onclick="clearCurrentEventRecords()">🧹 Clear Current Event</button>
+          <button class="btn-dark" onclick="openEventModal()">📝 Change Event</button>
+          <button class="btn-warning" onclick="logoutSystem()">🚪 Logout</button>
+        </div>
+
+        <div id="statusBox" class="status"></div>
+
+        <div class="info-box">
+          <div><b>Supported QR Format:</b></div>
+          <div>1. NAME|COURSE</div>
+          <div>2. NAME then next line COURSE</div>
+          <div>3. Name: ... / Course: ...</div>
+          <div>4. NAME only</div>
+          <br>
+          <div><b>Date Today:</b> <span id="todayDate"></span></div>
+          <div><b>Time:</b> <span id="liveTime"></span></div>
+          <div><b>Login User:</b> <span id="currentUserLabel">-</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="printHeader">
+          <div class="print-head-row">
+            <img src="345.png" alt="JRMSU Logo" class="ph-logo left-logo">
+
+            <div class="print-head-center">
+              <div class="rp-text">Republic of the Philippines</div>
+              <div class="uni-text">JOSE RIZAL MEMORIAL STATE UNIVERSITY</div>
+              <div class="campus-text">The Premier University in Zamboanga del Norte</div>
+              <div class="address-text">Siocon Campus, Siocon, Zamboanga del Norte</div>
+            </div>
+
+            <img src="iso.png" alt="ISO Logo" class="ph-logo iso-logo">
+            <img src="ssg.png" alt="SSG Logo" class="ph-logo right-logo">
+          </div>
+
+          <div class="print-report-title">COLLEGE OF COMPUTING STUDIES</div>
+          <div class="print-report-sub">Attendance Report</div>
+          <div class="print-report-meta">
+            <span><strong>Event:</strong> <span id="printEventName"></span></span>
+            <span><strong>Date:</strong> <span id="printEventDate"></span></span>
+          </div>
+        </div>
+
+        <div class="event-banner">
+          <div>
+            <strong id="activeEventName">No Active Event</strong>
+            <span>Event Date: <span id="activeEventDate">-</span></span>
+          </div>
+          <button class="btn-primary" onclick="openEventModal()">📅 Set / Change Event</button>
+        </div>
+
+        <h2>Attendance Records</h2>
+
+        <div class="mini-grid">
+          <div class="mini-card">
+            <h3>Total All Records</h3>
+            <p id="totalRecords">0</p>
+          </div>
+          <div class="mini-card">
+            <h3>Current Event Records</h3>
+            <p id="currentEventCount">0</p>
+          </div>
+          <div class="mini-card">
+            <h3>Review Event</h3>
+            <p id="reviewEventLabel">All</p>
+          </div>
+          <div class="mini-card">
+            <h3>Status</h3>
+            <p id="statusCount">Present</p>
+          </div>
+        </div>
+
+        <div class="filters">
+          <select id="filterEvent" onchange="renderTable()"></select>
+          <input type="date" id="filterDate" onchange="renderTable()" />
+          <button class="btn-light" onclick="clearFilters()">🧽 Clear Filters</button>
+          <button class="btn-dark" onclick="loadCurrentEventToFilter()">📂 Current Event</button>
+        </div>
+
+        <div class="top-tools">
+          <input type="text" id="searchInput" placeholder="Search Name / Course / Event / Date..." oninput="renderTable()">
+          <button class="btn-warning" onclick="window.print()">🖨 Print</button>
+          <button class="btn-light" onclick="clearAllRecords()">🗑 Clear All</button>
+          <button class="btn-primary" onclick="manualTest()">🧪 Test Scan</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Event</th>
+                <th>Name</th>
+                <th>Course</th>
+                <th>Attendance Date</th>
+                <th>Time Scanned</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="attendanceBody"></tbody>
+          </table>
+        </div>
+
+        <div class="printFooter">
+          <p><strong>Date Printed:</strong> <span id="printDate"></span></p>
+
+          <div class="signatures">
+            <div class="sign-box">
+              <strong>JOHN REY R. BETY</strong>
+              <div class="line"></div>
+              <strong>Prepared by</strong>
+            </div>
+
+            <div class="sign-box">
+              <strong>SERGIO A. TABILIRAN JR.</strong>
+              <div class="line"></div>
+              <strong>Approved by</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-note">Powered by:The Brain Less 2025</div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    let scanner = null;
+    let scannerRunning = false;
+    let lastScanText = "";
+    let lastScanTime = 0;
+
+    const STORAGE_KEY = "qr_attendance_event_based_fbstyle_v3";
+    const SESSION_KEY = "qr_attendance_logged_in_user";
+    const EVENT_KEY = "qr_attendance_active_event";
+    const beep = new Audio("https://actions.google.com/sounds/v1/alarms/beep_short.ogg");
+
+    const USERS = [
+      { username:"admin", password:"admin123", name:"Administrator" }
+    ];
+
+    function showLoading(text = "Loading system..."){
+      document.getElementById("loadingText").textContent = text;
+      document.getElementById("loadingOverlay").classList.remove("hidden");
+    }
+
+    function hideLoading(){
+      document.getElementById("loadingOverlay").classList.add("hidden");
+    }
+
+    function getRecords(){
+      return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+    }
+
+    function saveRecords(records){
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    }
+
+    function getSessionUser(){
+      return JSON.parse(sessionStorage.getItem(SESSION_KEY) || "null");
+    }
+
+    function saveSessionUser(user){
+      sessionStorage.setItem(SESSION_KEY, JSON.stringify(user));
+    }
+
+    function clearSessionUser(){
+      sessionStorage.removeItem(SESSION_KEY);
+    }
+
+    function getActiveEvent(){
+      return JSON.parse(localStorage.getItem(EVENT_KEY) || "null");
+    }
+
+    function saveActiveEvent(eventObj){
+      localStorage.setItem(EVENT_KEY, JSON.stringify(eventObj));
+    }
+
+    function formatDate(dateObj = new Date()){
+      return dateObj.toLocaleDateString("en-CA");
+    }
+
+    function formatDisplayDate(dateStr){
+      if(!dateStr) return "-";
+      const d = new Date(dateStr + "T00:00:00");
+      return d.toLocaleDateString("en-US", {
+        year:"numeric",
+        month:"long",
+        day:"numeric"
+      });
+    }
+
+    function formatTime(dateObj = new Date()){
+      return dateObj.toLocaleTimeString("en-US", {
+        hour:"2-digit",
+        minute:"2-digit",
+        second:"2-digit",
+        hour12:true
+      });
+    }
+
+    function sanitizeText(value){
+      return (value || "").replace(/\s+/g, " ").trim();
+    }
+
+    function updateClock(){
+      const now = new Date();
+      document.getElementById("clock").textContent = now.toLocaleString();
+      document.getElementById("todayDate").textContent = now.toLocaleDateString("en-US", {
+        year:"numeric",
+        month:"long",
+        day:"numeric"
+      });
+      document.getElementById("liveTime").textContent = formatTime(now);
+    }
+
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    function showStatus(message, type="success"){
+      const box = document.getElementById("statusBox");
+      box.className = "status " + type;
+      box.textContent = message;
+    }
+
+    function togglePassword(){
+      const pass = document.getElementById("loginPassword");
+      pass.type = pass.type === "password" ? "text" : "password";
+    }
+
+    function handleLoginEnter(event){
+      if(event.key === "Enter"){
+        loginSystem();
+      }
+    }
+
+    function parseQRText(text){
+      const raw = text.trim();
+
+      if(raw.includes("|")){
+        const parts = raw.split("|");
+        if(parts.length >= 2){
+          const name = sanitizeText(parts[0]);
+          const course = sanitizeText(parts[1]) || "Unknown";
+          if(name) return { name, course };
+        }
+      }
+
+      const lines = raw.split(/\n/).map(x => sanitizeText(x)).filter(Boolean);
+
+      let name = "";
+      let course = "";
+
+      if(lines.length >= 2){
+        name = lines[0];
+        course = lines[1];
+        if(name){
+          return { name, course: course || "Unknown" };
+        }
+      }
+
+      lines.forEach(line => {
+        const lower = line.toLowerCase();
+        if(lower.startsWith("name:")){
+          name = sanitizeText(line.substring(5));
+        }else if(lower.startsWith("course:")){
+          course = sanitizeText(line.substring(7));
+        }
+      });
+
+      if(name){
+        return { name, course: course || "Unknown" };
+      }
+
+      if(raw){
+        return { name: sanitizeText(raw), course: "Unknown" };
+      }
+
+      throw new Error("QR not recognized");
+    }
+
+    function processScan(decodedText){
+      const now = Date.now();
+
+      if(decodedText === lastScanText && (now - lastScanTime) < 2500){
+        return;
+      }
+
+      lastScanText = decodedText;
+      lastScanTime = now;
+
+      const activeEvent = getActiveEvent();
+      if(!activeEvent || !activeEvent.eventName || !activeEvent.eventDate){
+        showStatus("Please set the active event first.", "warning");
+        openEventModal();
+        return;
+      }
+
+      try{
+        const { name, course } = parseQRText(decodedText);
+        const attendanceDate = activeEvent.eventDate;
+        const currentTime = formatTime(new Date());
+        const records = getRecords();
+
+        const exists = records.find(rec =>
+          rec.eventName.toLowerCase() === activeEvent.eventName.toLowerCase() &&
+          rec.eventDate === attendanceDate &&
+          rec.name.toLowerCase() === name.toLowerCase() &&
+          rec.course.toLowerCase() === course.toLowerCase()
+        );
+
+        if(exists){
+          showStatus(`${name} (${course}) already recorded for this event/date.`, "warning");
+          return;
+        }
+
+        records.unshift({
+          id: Date.now(),
+          eventName: activeEvent.eventName,
+          eventDate: attendanceDate,
+          name,
+          course,
+          timeScanned: currentTime,
+          status: "Present",
+          recordedBy: getSessionUser()?.username || "admin"
+        });
+
+        saveRecords(records);
+        refreshEventUI();
+        renderTable();
+        populateEventFilter();
+
+        beep.currentTime = 0;
+        beep.play().catch(() => {});
+
+        showStatus(`${name} (${course}) marked Present at ${currentTime}`, "success");
+      }catch(err){
+        showStatus("QR not recognized.", "error");
+      }
+    }
+
+    async function startScanner(){
+      const activeEvent = getActiveEvent();
+      if(!activeEvent || !activeEvent.eventName || !activeEvent.eventDate){
+        showStatus("Set event first before scanning.", "warning");
+        openEventModal();
+        return;
+      }
+
+      if(scannerRunning){
+        showStatus("Scanner is already running.", "warning");
+        return;
+      }
+
+      showLoading("Opening camera scanner...");
+
+      try{
+        scanner = new Html5Qrcode("reader");
+
+        await scanner.start(
+          { facingMode:"environment" },
+          { fps:10, qrbox:170 },
+          (decodedText) => processScan(decodedText),
+          () => {}
+        );
+
+        scannerRunning = true;
+        hideLoading();
+        showStatus("Scanner started successfully.", "success");
+      }catch(err){
+        hideLoading();
+        showStatus("Unable to start scanner. Please allow camera permission.", "error");
+      }
+    }
+
+    async function stopScanner(){
+      if(scanner && scannerRunning){
+        try{
+          await scanner.stop();
+          await scanner.clear();
+          scannerRunning = false;
+          showStatus("Scanner stopped.", "warning");
+        }catch(err){
+          showStatus("Error stopping scanner.", "error");
+        }
+      }else{
+        showStatus("Scanner is not running.", "warning");
+      }
+    }
+
+    function renderTable(){
+      const body = document.getElementById("attendanceBody");
+      const search = document.getElementById("searchInput").value.toLowerCase().trim();
+      const filterEvent = document.getElementById("filterEvent").value;
+      const filterDate = document.getElementById("filterDate").value;
+      let records = getRecords();
+
+      if(filterEvent){
+        records = records.filter(rec => rec.eventName === filterEvent);
+      }
+
+      if(filterDate){
+        records = records.filter(rec => rec.eventDate === filterDate);
+      }
+
+      if(search){
+        records = records.filter(rec =>
+          rec.name.toLowerCase().includes(search) ||
+          rec.course.toLowerCase().includes(search) ||
+          rec.eventName.toLowerCase().includes(search) ||
+          rec.eventDate.toLowerCase().includes(search)
+        );
+      }
+
+      body.innerHTML = "";
+
+      if(records.length === 0){
+        body.innerHTML = `
+          <tr>
+            <td colspan="7" style="text-align:center; padding:20px; color:#64748b;">
+              No attendance records found.
+            </td>
+          </tr>
+        `;
+      }else{
+        records.forEach((rec, index) => {
+          body.innerHTML += `
+            <tr>
+              <td>${index + 1}</td>
+              <td>${escapeHtml(rec.eventName)}</td>
+              <td>${escapeHtml(rec.name)}</td>
+              <td>${escapeHtml(rec.course)}</td>
+              <td>${formatDisplayDate(rec.eventDate)}</td>
+              <td>${rec.timeScanned || "-"}</td>
+              <td><span class="badge">${escapeHtml(rec.status || "Present")}</span></td>
+            </tr>
+          `;
+        });
+      }
+
+      updateSummary();
+      updatePrintInfo();
+    }
+
+    function updateSummary(){
+      const records = getRecords();
+      const activeEvent = getActiveEvent();
+
+      document.getElementById("totalRecords").textContent = records.length;
+
+      const currentCount = activeEvent
+        ? records.filter(r => r.eventName === activeEvent.eventName && r.eventDate === activeEvent.eventDate).length
+        : 0;
+
+      document.getElementById("currentEventCount").textContent = currentCount;
+
+      const filterEventText = document.getElementById("filterEvent").value || "All";
+      const filterDateText = document.getElementById("filterDate").value ? formatDisplayDate(document.getElementById("filterDate").value) : "All Dates";
+      document.getElementById("reviewEventLabel").textContent = `${filterEventText} / ${filterDateText}`;
+      document.getElementById("statusCount").textContent = "Present";
+    }
+
+    function populateEventFilter(){
+      const select = document.getElementById("filterEvent");
+      const currentValue = select.value;
+      const records = getRecords();
+      const events = [...new Set(records.map(r => r.eventName).filter(Boolean))].sort();
+
+      select.innerHTML = `<option value="">All Events</option>`;
+      events.forEach(eventName => {
+        const option = document.createElement("option");
+        option.value = eventName;
+        option.textContent = eventName;
+        select.appendChild(option);
+      });
+
+      if(events.includes(currentValue)){
+        select.value = currentValue;
+      }
+    }
+
+    function clearFilters(){
+      document.getElementById("filterEvent").value = "";
+      document.getElementById("filterDate").value = "";
+      document.getElementById("searchInput").value = "";
+      renderTable();
+    }
+
+    function loadCurrentEventToFilter(){
+      const activeEvent = getActiveEvent();
+      if(!activeEvent){
+        showStatus("No active event set.", "warning");
+        return;
+      }
+      document.getElementById("filterEvent").value = activeEvent.eventName;
+      document.getElementById("filterDate").value = activeEvent.eventDate;
+      renderTable();
+    }
+
+    function clearAllRecords(){
+      const ok = confirm("Are you sure you want to delete ALL attendance records?");
+      if(!ok) return;
+
+      showLoading("Clearing all attendance records...");
+
+      setTimeout(() => {
+        localStorage.removeItem(STORAGE_KEY);
+        populateEventFilter();
+        renderTable();
+        refreshEventUI();
+        hideLoading();
+        showStatus("All attendance records cleared.", "warning");
+      }, 700);
+    }
+
+    function clearCurrentEventRecords(){
+      const activeEvent = getActiveEvent();
+      if(!activeEvent){
+        showStatus("No active event set.", "warning");
+        return;
+      }
+
+      const ok = confirm(`Delete all records for "${activeEvent.eventName}" on ${activeEvent.eventDate}?`);
+      if(!ok) return;
+
+      showLoading("Clearing current event records...");
+
+      setTimeout(() => {
+        const records = getRecords().filter(rec =>
+          !(rec.eventName === activeEvent.eventName && rec.eventDate === activeEvent.eventDate)
+        );
+
+        saveRecords(records);
+        populateEventFilter();
+        renderTable();
+        refreshEventUI();
+        hideLoading();
+        showStatus("Current event records cleared.", "warning");
+      }, 700);
+    }
+
+    function manualTest(){
+      const sample = prompt("Enter test QR value\nExamples:\nJUAN DELA CRUZ|BSIT\nJUAN DELA CRUZ\nBSIT\nName: JUAN DELA CRUZ\nCourse: BSIT");
+      if(sample){
+        processScan(sample);
+      }
+    }
+
+    function escapeHtml(text){
+      const div = document.createElement("div");
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function beforePrint(){
+      document.getElementById("printDate").textContent = new Date().toLocaleString();
+      updatePrintInfo();
+    }
+
+    function updatePrintInfo(){
+      const filterEvent = document.getElementById("filterEvent").value;
+      const filterDate = document.getElementById("filterDate").value;
+      const activeEvent = getActiveEvent();
+
+      const eventName = filterEvent || activeEvent?.eventName || "All Events";
+      const eventDate = filterDate || activeEvent?.eventDate || "";
+
+      document.getElementById("printEventName").textContent = eventName;
+      document.getElementById("printEventDate").textContent = eventDate ? formatDisplayDate(eventDate) : "All Dates";
+    }
+
+    window.onbeforeprint = beforePrint;
+
+    function loginSystem(){
+      const username = document.getElementById("loginUsername").value.trim();
+      const password = document.getElementById("loginPassword").value.trim();
+
+      const foundUser = USERS.find(u => u.username === username && u.password === password);
+
+      if(!foundUser){
+        alert("Invalid username or password.");
+        return;
+      }
+
+      showLoading("Signing in...");
+
+      setTimeout(() => {
+        saveSessionUser({
+          username: foundUser.username,
+          name: foundUser.name
+        });
+
+        document.getElementById("currentUserLabel").textContent = foundUser.name;
+        document.getElementById("loginScreen").classList.add("hidden");
+
+        const activeEvent = getActiveEvent();
+        if(!activeEvent || !activeEvent.eventName || !activeEvent.eventDate){
+          openEventModal();
+        }else{
+          document.getElementById("eventModal").classList.add("hidden");
+          refreshEventUI();
+        }
+
+        hideLoading();
+      }, 1200);
+    }
+
+    async function logoutSystem(){
+      const ok = confirm("Are you sure you want to log out?");
+      if(!ok) return;
+
+      showLoading("Logging out...");
+
+      setTimeout(async () => {
+        await stopScanner();
+        clearSessionUser();
+        document.getElementById("loginUsername").value = "";
+        document.getElementById("loginPassword").value = "";
+        document.getElementById("currentUserLabel").textContent = "-";
+        document.getElementById("eventModal").classList.add("hidden");
+        document.getElementById("loginScreen").classList.remove("hidden");
+        hideLoading();
+        showStatus("Logged out successfully.", "warning");
+      }, 900);
+    }
+
+    function openEventModal(){
+      const activeEvent = getActiveEvent();
+      document.getElementById("eventNameInput").value = activeEvent?.eventName || "";
+      document.getElementById("eventDateInput").value = activeEvent?.eventDate || formatDate(new Date());
+      document.getElementById("eventModal").classList.remove("hidden");
+    }
+
+    function saveCurrentEvent(){
+      const eventName = sanitizeText(document.getElementById("eventNameInput").value);
+      const eventDate = document.getElementById("eventDateInput").value || formatDate(new Date());
+
+      if(!eventName){
+        alert("Please enter the event name.");
+        return;
+      }
+
+      showLoading("Saving event...");
+
+      setTimeout(() => {
+        saveActiveEvent({ eventName, eventDate });
+        document.getElementById("eventModal").classList.add("hidden");
+        refreshEventUI();
+        loadCurrentEventToFilter();
+        hideLoading();
+        showStatus(`Active event set to "${eventName}"`, "success");
+      }, 700);
+    }
+
+    function refreshEventUI(){
+      const activeEvent = getActiveEvent();
+      document.getElementById("activeEventName").textContent = activeEvent?.eventName || "No Active Event";
+      document.getElementById("activeEventDate").textContent = activeEvent?.eventDate ? formatDisplayDate(activeEvent.eventDate) : "-";
+
+      const user = getSessionUser();
+      document.getElementById("currentUserLabel").textContent = user?.name || "-";
+
+      populateEventFilter();
+      renderTable();
+    }
+
+    function initSystem(){
+      showLoading("Initializing attendance system...");
+
+      const user = getSessionUser();
+      const today = formatDate(new Date());
+      document.getElementById("eventDateInput").value = today;
+      document.getElementById("filterDate").value = "";
+
+      if(user){
+        document.getElementById("currentUserLabel").textContent = user.name;
+        document.getElementById("loginScreen").classList.add("hidden");
+      }else{
+        document.getElementById("loginScreen").classList.remove("hidden");
+      }
+
+      populateEventFilter();
+      refreshEventUI();
+
+      if(user){
+        const activeEvent = getActiveEvent();
+        if(!activeEvent){
+          openEventModal();
+        }
+      }
+
+      setTimeout(() => {
+        hideLoading();
+      }, 1000);
+    }
+
+    initSystem();
+  </script>
+</body>
+</html>
